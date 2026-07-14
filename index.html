@@ -751,7 +751,6 @@
     html += '<div class="latih-footer" id="aksi-hasil-atas" style="margin-bottom:20px;">' +
       '<button type="button" class="btn-primary" id="btn-kirim-wa" style="display:none;"><i class="bx bxl-whatsapp"></i> Kirim ke WhatsApp</button>' +
       '<button type="button" class="btn-secondary" id="btn-cetak-pdf" style="display:none;"><i class="bx bx-printer"></i> Cetak / Export PDF</button>' +
-      '<button type="button" class="btn-secondary" id="btn-ulangi-latihan" style="display:none;"><i class="bx bx-refresh"></i> Ulangi Latihan</button>' +
       '</div>';
     html += '<form id="form-latihan">';
     dtLatih.forEach(function (soal) {
@@ -824,10 +823,8 @@
     document.getElementById('btn-kumpul').style.display = 'none';
     document.getElementById('btn-kirim-wa').style.display = 'inline-flex';
     document.getElementById('btn-cetak-pdf').style.display = 'inline-flex';
-    document.getElementById('btn-ulangi-latihan').style.display = 'inline-flex';
     document.getElementById('btn-kirim-wa').addEventListener('click', kirimWA);
     document.getElementById('btn-cetak-pdf').addEventListener('click', cetakPDF);
-    document.getElementById('btn-ulangi-latihan').addEventListener('click', renderLatihan);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     typeset();
