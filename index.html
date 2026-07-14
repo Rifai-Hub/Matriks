@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Pembelajaran Interaktif - Matriks</title>
+<link rel="stylesheet" href="konfigurasi_css_root.css">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--krem-2);
+    color: var(--tinta);
+    line-height: 1.6;
+  }
+  img, svg { max-width: 100%; }
+
+  /* ===== HEADER ===== */
+  header.app-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-tua));
+    color: #fff;
+    padding: clamp(20px, 5vw, 32px) clamp(14px, 4vw, 24px);
+    text-align: center;
+    box-shadow: var(--bayang);
+  }
+  header.app-header .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: clamp(0.72rem, 2vw, 0.8rem);
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  header.app-header h1 { margin: 0 0 4px; font-size: clamp(1.2rem, 4.5vw, 1.6rem); line-height: 1.25; }
+  header.app-header h2 { margin: 0 0 12px; font-weight: 400; font-size: clamp(0.88rem, 3vw, 1.05rem); opacity: 0.95; }
+  header.app-header .tp {
+    max-width: 720px;
+    margin: 0 auto 10px;
+    font-size: clamp(0.8rem, 2.4vw, 0.92rem);
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: left;
+  }
+  header.app-header .dev { font-size: clamp(0.72rem, 2vw, 0.8rem); opacity: 0.85; margin: 0; }
+
+  /* ===== NAV TABS ===== */
+  nav.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    background: var(--krem);
+    border-bottom: 1px solid var(--garis);
+    padding: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    background: var(--krem-2);
+    color: var(--tinta);
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .tab-btn i { font-size: 1.15em; line-height: 1; }
+  .tab-btn:hover { background: var(--biru-muda); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: var(--bayang-kecil);
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: clamp(16px, 4vw, 28px) clamp(12px, 4vw, 20px) 60px; }
+  .tab-content { display: none; animation: fadeIn 0.25s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== MATERI (ACCORDION) ===== */
+  .materi-item {
+    background: var(--krem);
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: var(--bayang-kecil);
+  }
+  .materi-head {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .materi-head:hover { background: var(--biru-muda); }
+  .materi-head h3 { margin: 0 0 4px; color: var(--primary-tua); font-size: clamp(0.95rem, 2.6vw, 1.08rem); }
+  .materi-head p { margin: 0; font-size: 0.85rem; color: #666; }
+  .materi-head .chevron { font-size: 1.3rem; color: var(--accent); transition: transform 0.25s ease; flex-shrink: 0; }
+  .materi-item.open .chevron { transform: rotate(180deg); }
+  .materi-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding: 0 20px;
+  }
+  .materi-item.open .materi-body { max-height: none; padding: 4px 20px 22px; }
+  .materi-body .definisi-box, .materi-body .rumus-box {
+    background: var(--biru-muda);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .materi-body .rumus-box { text-align: center; }
+  .materi-body { max-width: 100%; }
+  .materi-body p, .materi-body li { overflow-wrap: break-word; }
+
+  /* ===== BERMAIN (QUIZ) ===== */
+  .quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: #555;
+  }
+  .quiz-progress .bar {
+    flex: 1;
+    height: 8px;
+    background: var(--garis);
+    border-radius: 999px;
+    margin: 0 12px;
+    overflow: hidden;
+  }
+  .quiz-progress .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .quiz-card {
+    background: var(--krem);
+    border-radius: 16px;
+    padding: clamp(16px, 4vw, 24px);
+    box-shadow: var(--bayang);
+  }
+  .quiz-card .pertanyaan { font-size: clamp(0.98rem, 2.6vw, 1.08rem); margin-bottom: 18px; overflow-wrap: break-word; }
+  .quiz-opsi { display: grid; gap: 10px; }
+  .opsi-btn {
+    text-align: left;
+    padding: 13px 16px;
+    border: 2px solid var(--garis);
+    border-radius: 10px;
+    background: var(--krem-2);
+    cursor: pointer;
+    font-size: 0.98rem;
+    color: var(--tinta);
+    transition: all 0.15s ease;
+  }
+  .opsi-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--biru-muda); }
+  .opsi-btn:disabled { cursor: default; }
+  .opsi-btn.benar { background: #e9f7e4; border-color: var(--hijau); color: var(--hijau-tua); font-weight: 600; }
+  .opsi-btn.salah { background: #fdecea; border-color: var(--salah); color: #9a3b36; font-weight: 600; }
+  .clue-box {
+    margin-top: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff8e1;
+    border-left: 4px solid #f0b400;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+  .clue-box i { font-size: 1.2rem; color: #c98f00; flex-shrink: 0; margin-top: 1px; }
+  .quiz-actions { margin-top: 20px; text-align: right; }
+  .btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 11px 26px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .btn-primary:hover { background: var(--primary-tua); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    padding: 9px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary i, .btn-secondary i { font-size: 1.15em; }
+  .quiz-result {
+    text-align: center;
+    background: var(--krem);
+    border-radius: 16px;
+    padding: clamp(24px, 6vw, 36px) clamp(16px, 5vw, 24px);
+    box-shadow: var(--bayang);
+  }
+  .quiz-result .skor { font-size: clamp(2rem, 6vw, 2.6rem); font-weight: 800; color: var(--primary); margin: 6px 0; }
+  .quiz-result .pesan { color: #555; margin-bottom: 20px; }
+
+  /* ===== LATIHAN (EVALUASI) ===== */
+  #skor-latihan {
+    display: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-tua));
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: var(--bayang);
+  }
+  #skor-latihan .skor { font-size: clamp(1.6rem, 5vw, 2rem); font-weight: 800; }
+  .latih-item {
+    background: var(--krem);
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    padding: clamp(14px, 4vw, 20px);
+    margin-bottom: 14px;
+    box-shadow: var(--bayang-kecil);
+    overflow-wrap: break-word;
+  }
+  .latih-item .no-soal { font-weight: 700; color: var(--primary-tua); margin-bottom: 6px; }
+  .latih-opsi { margin-top: 12px; display: grid; gap: 8px; }
+  .latih-opsi label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 2px solid var(--garis);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .latih-opsi label:hover { border-color: var(--accent); }
+  .latih-opsi input[type="radio"] { margin-top: 3px; }
+  .latih-opsi label.correct { background: #e9f7e4; border-color: var(--hijau); }
+  .latih-opsi label.incorrect { background: #fdecea; border-color: var(--salah); }
+  .pembahasan-box {
+    display: none;
+    margin-top: 12px;
+    background: var(--biru-muda);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+  .latih-footer { text-align: center; margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .warn-msg { color: var(--salah); text-align: center; font-size: 0.88rem; margin-top: 10px; display: none; }
+
+  /* ===== IDENTITAS SISWA (MODAL & STRIP) ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--krem);
+    border-radius: 16px;
+    padding: clamp(20px, 5vw, 28px);
+    max-width: 420px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--bayang);
+  }
+  .modal-box h3 { margin: 0 0 4px; color: var(--primary-tua); display: flex; align-items: center; gap: 8px; }
+  .modal-box h3 i { color: var(--accent); font-size: 1.3rem; }
+  .modal-sub { margin: 0 0 18px; font-size: 0.85rem; color: #666; }
+  .modal-field { margin-bottom: 14px; }
+  .modal-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  .modal-field input, .modal-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--garis);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: var(--krem);
+    color: var(--tinta);
+  }
+  .modal-field input:focus, .modal-field select:focus { outline: none; border-color: var(--accent); }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-warn { display: none; color: var(--salah); font-size: 0.82rem; margin-bottom: 12px; }
+  .modal-note { margin: 14px 0 0; font-size: 0.75rem; color: #888; text-align: center; }
+
+  .identitas-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--biru-muda);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
+  }
+  .identitas-strip .siapa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .identitas-strip i { font-size: 1.3rem; color: var(--accent-tua); flex-shrink: 0; }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: none; border: none; color: var(--accent-tua);
+    text-decoration: underline; cursor: pointer; font-size: 0.82rem; padding: 0;
+  }
+
+  footer.app-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.8rem;
+    color: #888;
+  }
+
+  /* ===== RESPONSIVE: HP kecil ===== */
+  @media (max-width: 480px) {
+    .tab-btn { padding: 8px 12px; font-size: 0.82rem; gap: 5px; }
+    .tab-btn i { font-size: 1.05em; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .quiz-actions { text-align: center; }
+    .quiz-actions .btn-primary { width: 100%; }
+    .latih-footer .btn-primary, .latih-footer .btn-secondary { flex: 1 1 100%; }
+    #skor-latihan, .quiz-result { padding: 20px 16px; }
+    header.app-header .tp { text-align: center; }
+  }
+
+  /* ===== RESPONSIVE: Tablet ===== */
+  @media (min-width: 481px) and (max-width: 900px) {
+    .latih-footer .btn-primary, .latih-footer .btn-secondary { flex: 1 1 auto; }
+  }
+
+  /* ===== RESPONSIVE: Laptop / Desktop besar ===== */
+  @media (min-width: 1200px) {
+    main { max-width: 960px; }
+  }
+
+  @media print {
+    body > *:not(#print-report-area) { display: none !important; }
+    #print-report-area {
+      display: block !important;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      margin: 0;
+      padding: 20px;
+    }
+  }
+</style>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$']],
+      displayMath: [['$$', '$$']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+
+<header class="app-header">
+  <span class="badge" id="header-badge"></span>
+  <h1 id="header-mapel"></h1>
+  <h2 id="header-topik"></h2>
+  <div class="tp" id="header-tp"></div>
+  <p class="dev" id="header-dev"></p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="materi"><i class='bx bx-book-open'></i> Materi</button>
+  <button class="tab-btn" data-tab="bermain"><i class='bx bx-joystick'></i> Bermain</button>
+  <button class="tab-btn" data-tab="latihan"><i class='bx bx-edit-alt'></i> Latihan</button>
+  <button class="tab-btn" data-tab="review" id="tab-btn-review" style="display:none;"><i class='bx bx-search-alt'></i> Tinjau Jawaban</button>
+</nav>
+
+<main>
+  <div class="identitas-strip" id="identitas-bar" style="display:none;"></div>
+  <section id="tab-materi" class="tab-content active"></section>
+  <section id="tab-bermain" class="tab-content"></section>
+  <section id="tab-latihan" class="tab-content"></section>
+  <section id="tab-review" class="tab-content"></section>
+</main>
+
+<footer class="app-footer">
+  Media Pembelajaran Interaktif &middot; Dibuat untuk keperluan belajar mengajar
+</footer>
+
+<div class="modal-overlay" id="modal-identitas">
+  <div class="modal-box">
+    <h3><i class='bx bx-user-check'></i> Selamat Datang</h3>
+    <p class="modal-sub">Isi identitasmu dulu ya, sebelum mulai belajar.</p>
+    <div class="modal-field">
+      <label for="input-nama">Nama Lengkap</label>
+      <input type="text" id="input-nama" placeholder="Masukkan nama lengkap..." autocomplete="off">
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label for="input-kelas">Kelas</label>
+        <select id="input-kelas">
+          <option value="" disabled selected>Pilih Kelas</option>
+          <option value="XI A">XI A</option>
+          <option value="XI B">XI B</option>
+          <option value="XI C">XI C</option>
+          <option value="XI D">XI D</option>
+          <option value="XI E">XI E</option>
+          <option value="XI F">XI F</option>
+          <option value="XI G">XI G</option>
+          <option value="XI H">XI H</option>
+          <option value="XI I">XI I</option>
+          <option value="XI J">XI J</option>
+          <option value="XI K">XI K</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label for="input-absen">No. Absen</label>
+        <select id="input-absen">
+          <option value="" disabled selected>Pilih Absen</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-warn" id="modal-warn"></div>
+    <button class="btn-primary" id="btn-submit-identitas" style="width:100%;"><i class='bx bx-log-in-circle'></i> Mulai Belajar</button>
+    <p class="modal-note">Data ini hanya digunakan untuk keperluan evaluasi belajar.</p>
+  </div>
+</div>
+
+<script src="data_js_mpi_matriks%20(1).js"></script>
+<script>
+(function () {
+  // ---------- Helper ----------
+  function typeset() {
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise();
+    }
+  }
+
+  var sfxBenar = new Audio('assets/audio/jawabanbenar.mp3');
+  var sfxSalah = new Audio('assets/audio/jawabansalah.mp3');
+  function mainkanSfx(benar) {
+    var sfx = benar ? sfxBenar : sfxSalah;
+    sfx.pause();
+    sfx.currentTime = 0;
+    sfx.play().catch(function () {});
+  }
+
+  var WA_NUMBER = '628122651565';
+  var studentData = null;
+  var studentAnswers = {};
+  var latihanTerakhir = null;
+
+  // ---------- TOKEN TINJAUAN (untuk link hasil ke guru) ----------
+  function toBase64Url(str) {
+    var utf8 = unescape(encodeURIComponent(str));
+    var b64 = btoa(utf8);
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromBase64Url(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    var utf8 = atob(str);
+    return decodeURIComponent(escape(utf8));
+  }
+
+  function buatShareLink() {
+    var payload = {
+      n: studentData.nama,
+      k: studentData.kelas,
+      ab: studentData.absen,
+      s: latihanTerakhir.benar,
+      t: latihanTerakhir.total,
+      j: dtLatih.map(function (soal) { return studentAnswers[soal.no] || ''; }),
+      ts: Date.now()
+    };
+    var token = toBase64Url(JSON.stringify(payload));
+    var url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('token', token);
+    return url.toString();
+  }
+
+  function renderReview(data) {
+    var huruf = ['a', 'b', 'c', 'd', 'e'];
+    var persen = Math.round(data.s / data.t * 100);
+    var html = '<div class="identitas-strip"><span class="siapa"><i class="bx bx-user-circle"></i> <strong>' + data.n + '</strong> &middot; Kelas ' + data.k + ' &middot; Absen ' + data.ab + '</span></div>';
+    html += '<div id="skor-latihan" style="display:block;"><div>Hasil Evaluasi (Tinjauan Guru)</div><div class="skor">' + data.s + ' / ' + data.t + ' (' + persen + '%)</div></div>';
+    dtLatih.forEach(function (soal, idx) {
+      var dipilih = data.j[idx] || '';
+      html += '<div class="latih-item"><div class="no-soal">Soal ' + soal.no + '</div>';
+      html += '<div class="teks-soal">' + soal.soal + '</div>';
+      html += '<div class="latih-opsi">';
+      huruf.forEach(function (h) {
+        var cls = '';
+        if (h === soal.kunci) cls = 'correct';
+        else if (h === dipilih) cls = 'incorrect';
+        var tandaSiswa = dipilih === h ? ' <em>&larr; jawaban ' + data.n + '</em>' : '';
+        html += '<label class="' + cls + '"><span>(' + h.toUpperCase() + ') ' + soal[h] + tandaSiswa + '</span></label>';
+      });
+      html += '</div>';
+      html += '<div class="pembahasan-box" style="display:block;"><strong>Pembahasan:</strong> ' + soal.pembahasan + '</div>';
+      html += '</div>';
+    });
+    document.getElementById('tab-review').innerHTML = html;
+  }
+
+  // ---------- IDENTITAS SISWA ----------
+  var absenSelect = document.getElementById('input-absen');
+  for (var iAbsen = 1; iAbsen <= 40; iAbsen++) {
+    var optAbsen = document.createElement('option');
+    optAbsen.value = String(iAbsen);
+    optAbsen.textContent = String(iAbsen);
+    absenSelect.appendChild(optAbsen);
+  }
+
+  function showIdentitasModal() {
+    document.getElementById('modal-identitas').classList.add('show');
+    document.getElementById('input-nama').focus();
+  }
+  function hideIdentitasModal() {
+    document.getElementById('modal-identitas').classList.remove('show');
+  }
+
+  function updateIdentitasBar() {
+    var bar = document.getElementById('identitas-bar');
+    if (!studentData) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span class="siapa"><i class="bx bx-user-circle"></i> <strong>' + studentData.nama + '</strong> &middot; Kelas ' + studentData.kelas + ' &middot; Absen ' + studentData.absen + '</span>' +
+      '<button type="button" id="btn-ganti-identitas" class="link-btn"><i class="bx bx-transfer-alt"></i> Ganti Identitas</button>';
+    document.getElementById('btn-ganti-identitas').addEventListener('click', gantiIdentitas);
+  }
+
+  function gantiIdentitas() {
+    studentData = null;
+    updateIdentitasBar();
+    document.getElementById('input-nama').value = '';
+    document.getElementById('input-kelas').value = '';
+    document.getElementById('input-absen').value = '';
+    showIdentitasModal();
+  }
+
+  function submitIdentitas() {
+    var nama = document.getElementById('input-nama').value.trim();
+    var kelas = document.getElementById('input-kelas').value;
+    var absen = document.getElementById('input-absen').value;
+    var warn = document.getElementById('modal-warn');
+
+    if (!nama) {
+      warn.textContent = 'Nama lengkap belum diisi.';
+      warn.style.display = 'block';
+      document.getElementById('input-nama').focus();
+      return;
+    }
+    if (!kelas) {
+      warn.textContent = 'Kelas belum dipilih.';
+      warn.style.display = 'block';
+      document.getElementById('input-kelas').focus();
+      return;
+    }
+    if (!absen) {
+      warn.textContent = 'No. absen belum dipilih.';
+      warn.style.display = 'block';
+      document.getElementById('input-absen').focus();
+      return;
+    }
+    warn.style.display = 'none';
+
+    studentData = { nama: nama, kelas: kelas, absen: absen };
+    hideIdentitasModal();
+    updateIdentitasBar();
+    renderLatihan();
+  }
+  document.getElementById('btn-submit-identitas').addEventListener('click', submitIdentitas);
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-content').forEach(function (sec) {
+      sec.classList.toggle('active', sec.id === 'tab-' + name);
+    });
+    typeset();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+  });
+
+  // ---------- Header ----------
+  document.getElementById('header-badge').textContent = 'Fase ' + CONFIG.fase + ' • Kelas ' + CONFIG.kelas;
+  document.getElementById('header-mapel').textContent = CONFIG.mapel;
+  document.getElementById('header-topik').textContent = 'Topik: ' + CONFIG.topik;
+  document.getElementById('header-tp').innerHTML = '<strong>Tujuan Pembelajaran:</strong> ' + CONFIG.tp;
+  document.getElementById('header-dev').textContent = 'Dikembangkan oleh ' + CONFIG.pengembang + ' — ' + CONFIG.sekolah;
+
+  // ---------- MATERI ----------
+  var materiContainer = document.getElementById('tab-materi');
+  MATERI.forEach(function (m, idx) {
+    var item = document.createElement('div');
+    item.className = 'materi-item' + (idx === 0 ? ' open' : '');
+    item.innerHTML =
+      '<div class="materi-head">' +
+        '<div><h3>' + m.judul + '</h3><p>' + m.deskripsi + '</p></div>' +
+        '<i class="bx bx-chevron-down chevron"></i>' +
+      '</div>' +
+      '<div class="materi-body">' + m.konten + '</div>';
+    item.querySelector('.materi-head').addEventListener('click', function () {
+      item.classList.toggle('open');
+      typeset();
+    });
+    materiContainer.appendChild(item);
+  });
+
+  // ---------- BERMAIN (QUIZ) ----------
+  var bermainContainer = document.getElementById('tab-bermain');
+  var bIndex = 0, bScore = 0, bAnswered = false;
+
+  function renderBermain() {
+    if (bIndex >= dataBermain.length) {
+      renderBermainResult();
+      return;
+    }
+    var q = dataBermain[bIndex];
+    bAnswered = false;
+    var pct = Math.round((bIndex / dataBermain.length) * 100);
+    bermainContainer.innerHTML =
+      '<div class="quiz-progress">' +
+        '<span>Soal ' + (bIndex + 1) + '/' + dataBermain.length + '</span>' +
+        '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<span>Skor: ' + bScore + '</span>' +
+      '</div>' +
+      '<div class="quiz-card">' +
+        '<div class="pertanyaan">' + q.pertanyaan + '</div>' +
+        '<div class="quiz-opsi">' +
+          q.opsi.map(function (o, i) {
+            return '<button class="opsi-btn" data-opsi="' + i + '">' + o + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="clue-box" id="clue-box" style="display:none;"></div>' +
+        '<div class="quiz-actions" id="quiz-actions"></div>' +
+      '</div>';
+
+    bermainContainer.querySelectorAll('.opsi-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { jawabBermain(btn); });
+    });
+    typeset();
+  }
+
+  function jawabBermain(btn) {
+    if (bAnswered) return;
+    bAnswered = true;
+    var q = dataBermain[bIndex];
+    var dipilih = btn.textContent.trim();
+    var benar = dipilih === q.jawaban;
+    if (benar) bScore++;
+    mainkanSfx(benar);
+
+    bermainContainer.querySelectorAll('.opsi-btn').forEach(function (b) {
+      b.disabled = true;
+      var teks = b.textContent.trim();
+      if (teks === q.jawaban) b.classList.add('benar');
+      else if (b === btn) b.classList.add('salah');
+    });
+
+    if (!benar) {
+      var clueBox = document.getElementById('clue-box');
+      clueBox.style.display = 'block';
+      clueBox.innerHTML = '<i class="bx bxs-bulb"></i><span><strong>Petunjuk:</strong> ' + q.clue + '</span>';
+    }
+
+    var isLast = bIndex === dataBermain.length - 1;
+    document.getElementById('quiz-actions').innerHTML =
+      '<button class="btn-primary" id="btn-lanjut">' + (isLast ? '<i class="bx bx-bar-chart-alt-2"></i> Lihat Hasil' : 'Lanjut <i class="bx bx-right-arrow-alt"></i>') + '</button>';
+    document.getElementById('btn-lanjut').addEventListener('click', function () {
+      bIndex++;
+      renderBermain();
+    });
+    typeset();
+  }
+
+  function renderBermainResult() {
+    var total = dataBermain.length;
+    var persen = Math.round((bScore / total) * 100);
+    var pesan;
+    if (persen >= 80) pesan = 'Luar biasa! Kamu sudah sangat memahami konsep dasar matriks. <i class="bx bxs-trophy" style="color:#f0b400;"></i>';
+    else if (persen >= 50) pesan = 'Sudah bagus! Coba pelajari lagi bagian yang masih meleset.';
+    else pesan = 'Yuk, baca ulang materi di tab Materi lalu coba lagi ya!';
+
+    bermainContainer.innerHTML =
+      '<div class="quiz-result">' +
+        '<div>Skor Kamu</div>' +
+        '<div class="skor">' + bScore + ' / ' + total + '</div>' +
+        '<div class="pesan">' + pesan + '</div>' +
+        '<button class="btn-secondary" id="btn-ulangi"><i class="bx bx-refresh"></i> Ulangi Permainan</button>' +
+      '</div>';
+    document.getElementById('btn-ulangi').addEventListener('click', function () {
+      bIndex = 0; bScore = 0;
+      renderBermain();
+    });
+  }
+
+  renderBermain();
+
+  // ---------- LATIHAN (EVALUASI) ----------
+  var latihanContainer = document.getElementById('tab-latihan');
+
+  function renderLatihan() {
+    var huruf = ['a', 'b', 'c', 'd', 'e'];
+    var html = '<div id="skor-latihan"><div>Hasil Evaluasi</div><div class="skor" id="skor-latihan-nilai"></div></div>';
+    html += '<div class="latih-footer" id="aksi-hasil-atas" style="margin-bottom:20px;">' +
+      '<button type="button" class="btn-primary" id="btn-kirim-wa" style="display:none;"><i class="bx bxl-whatsapp"></i> Kirim ke WhatsApp</button>' +
+      '<button type="button" class="btn-secondary" id="btn-cetak-pdf" style="display:none;"><i class="bx bx-printer"></i> Cetak / Export PDF</button>' +
+      '<button type="button" class="btn-secondary" id="btn-ulangi-latihan" style="display:none;"><i class="bx bx-refresh"></i> Ulangi Latihan</button>' +
+      '</div>';
+    html += '<form id="form-latihan">';
+    dtLatih.forEach(function (soal) {
+      html += '<div class="latih-item" data-no="' + soal.no + '">';
+      html += '<div class="no-soal">Soal ' + soal.no + '</div>';
+      html += '<div class="teks-soal">' + soal.soal + '</div>';
+      html += '<div class="latih-opsi">';
+      huruf.forEach(function (h) {
+        html += '<label data-huruf="' + h + '">' +
+          '<input type="radio" name="soal' + soal.no + '" value="' + h + '"> ' +
+          '<span>(' + h.toUpperCase() + ') ' + soal[h] + '</span>' +
+          '</label>';
+      });
+      html += '</div>';
+      html += '<div class="pembahasan-box" id="pembahasan-' + soal.no + '"><strong>Pembahasan:</strong> ' + soal.pembahasan + '</div>';
+      html += '</div>';
+    });
+    html += '<div class="warn-msg" id="warn-latihan">Yuk, jawab semua soal dulu sebelum dikumpulkan.</div>';
+    html += '<div class="latih-footer">' +
+      '<button type="submit" class="btn-primary" id="btn-kumpul"><i class="bx bx-send"></i> Kumpulkan Jawaban</button>' +
+      '</div>';
+    html += '</form>';
+    latihanContainer.innerHTML = html;
+
+    document.getElementById('form-latihan').addEventListener('submit', function (e) {
+      e.preventDefault();
+      nilaiLatihan();
+    });
+    typeset();
+  }
+
+  function nilaiLatihan() {
+    var belumLengkap = false;
+    dtLatih.forEach(function (soal) {
+      var dipilih = document.querySelector('input[name="soal' + soal.no + '"]:checked');
+      if (!dipilih) { belumLengkap = true; }
+    });
+
+    if (belumLengkap) {
+      document.getElementById('warn-latihan').style.display = 'block';
+      return;
+    }
+    document.getElementById('warn-latihan').style.display = 'none';
+
+    var benar = 0;
+    studentAnswers = {};
+    dtLatih.forEach(function (soal) {
+      var dipilih = document.querySelector('input[name="soal' + soal.no + '"]:checked');
+      var item = document.querySelector('.latih-item[data-no="' + soal.no + '"]');
+      var nilaiDipilih = dipilih.value;
+      studentAnswers[soal.no] = nilaiDipilih;
+      if (nilaiDipilih === soal.kunci) benar++;
+
+      item.querySelectorAll('.latih-opsi label').forEach(function (label) {
+        var h = label.dataset.huruf;
+        label.querySelector('input').disabled = true;
+        if (h === soal.kunci) label.classList.add('correct');
+        else if (h === nilaiDipilih && nilaiDipilih !== soal.kunci) label.classList.add('incorrect');
+      });
+      document.getElementById('pembahasan-' + soal.no).style.display = 'block';
+    });
+
+    var total = dtLatih.length;
+    var persen = Math.round(benar / total * 100);
+    latihanTerakhir = { benar: benar, total: total, persen: persen };
+
+    var skorBox = document.getElementById('skor-latihan');
+    skorBox.style.display = 'block';
+    document.getElementById('skor-latihan-nilai').textContent = benar + ' / ' + total + ' (' + persen + '%)';
+    document.getElementById('btn-kumpul').style.display = 'none';
+    document.getElementById('btn-kirim-wa').style.display = 'inline-flex';
+    document.getElementById('btn-cetak-pdf').style.display = 'inline-flex';
+    document.getElementById('btn-ulangi-latihan').style.display = 'inline-flex';
+    document.getElementById('btn-kirim-wa').addEventListener('click', kirimWA);
+    document.getElementById('btn-cetak-pdf').addEventListener('click', cetakPDF);
+    document.getElementById('btn-ulangi-latihan').addEventListener('click', renderLatihan);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    typeset();
+  }
+
+  function kirimWA() {
+    if (!studentData || !latihanTerakhir) return;
+    var shareLink = buatShareLink();
+    var pesan = 'Yth. Bapak/Ibu ' + CONFIG.pengembang + ',\n\n' +
+      'Berikut adalah hasil evaluasi ' + CONFIG.mapel + ' (' + CONFIG.topik + ') saya:\n' +
+      'Nama: ' + studentData.nama + '\n' +
+      'Kelas: ' + studentData.kelas + ' / Absen ' + studentData.absen + '\n' +
+      'Skor Akhir: ' + latihanTerakhir.benar + '/' + latihanTerakhir.total + ' (' + latihanTerakhir.persen + '%)\n\n' +
+      'Silakan klik link di bawah ini untuk meninjau lembar jawaban saya secara interaktif:\n' + shareLink + '\n\n' +
+      'Terima kasih.';
+    var url = 'https://api.whatsapp.com/send?phone=' + WA_NUMBER + '&text=' + encodeURIComponent(pesan);
+    window.open(url, '_blank');
+  }
+
+  async function cetakPDF() {
+    if (!studentData || !latihanTerakhir) return;
+    var huruf = ['a', 'b', 'c', 'd', 'e'];
+    var printArea = document.createElement('div');
+    printArea.id = 'print-report-area';
+
+    var html = '<div style="font-family:\'Plus Jakarta Sans\', Segoe UI, Tahoma, Geneva, Verdana, sans-serif; color:#2B2D42;">';
+    html += '<h1 style="text-align:center;font-size:1.4rem;margin-bottom:4px;">LAPORAN HASIL EVALUASI BELAJAR</h1>';
+    html += '<h2 style="text-align:center;font-size:1.05rem;color:#560BAD;margin-top:0;margin-bottom:18px;">' + CONFIG.mapel + ' - ' + CONFIG.topik + '</h2>';
+    html += '<div style="display:flex;justify-content:space-between;background:#F8F9FA;border:1px solid #DEE2E6;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:0.85rem;">';
+    html += '<div><div>Nama: <strong>' + studentData.nama + '</strong></div><div>Kelas / Absen: <strong>' + studentData.kelas + ' / ' + studentData.absen + '</strong></div></div>';
+    html += '<div style="text-align:right;"><div>Tanggal: <strong>' + new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + '</strong></div><div>Skor Akhir: <strong>' + latihanTerakhir.benar + '/' + latihanTerakhir.total + ' (' + latihanTerakhir.persen + '%)</strong></div></div>';
+    html += '</div>';
+    html += '<h3 style="font-size:1rem;border-bottom:1px solid #DEE2E6;padding-bottom:6px;">Detail Jawaban &amp; Pembahasan</h3>';
+
+    dtLatih.forEach(function (soal) {
+      var dipilih = studentAnswers[soal.no];
+      var isCorrect = dipilih === soal.kunci;
+      html += '<div style="page-break-inside:avoid;border:1px solid ' + (isCorrect ? '#4C9A2A' : '#F25C54') + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;">';
+      html += '<div style="display:flex;justify-content:space-between;"><strong>Soal ' + soal.no + '</strong><span style="font-size:0.75rem;font-weight:700;color:' + (isCorrect ? '#38701D' : '#9a3b36') + ';">' + (isCorrect ? 'BENAR' : 'SALAH') + '</span></div>';
+      html += '<div style="margin:8px 0;">' + soal.soal + '</div>';
+      huruf.forEach(function (h) {
+        var isPicked = dipilih === h;
+        var isKey = soal.kunci === h;
+        var style = 'padding:4px 8px;border-radius:6px;font-size:0.82rem;';
+        if (isPicked && isKey) style += 'background:#e9f7e4;color:#38701D;font-weight:700;';
+        else if (isPicked && !isKey) style += 'background:#fdecea;color:#9a3b36;font-weight:700;';
+        else if (isKey) style += 'border:1px dashed #4C9A2A;color:#38701D;';
+        html += '<div style="' + style + '">' + h.toUpperCase() + '. ' + soal[h] + '</div>';
+      });
+      html += '<div style="margin-top:8px;font-size:0.82rem;background:#F0F4F8;border-left:3px solid #4895EF;padding:8px 10px;border-radius:6px;"><strong>Pembahasan:</strong> ' + soal.pembahasan + '</div>';
+      html += '</div>';
+    });
+
+    html += '<p style="text-align:center;font-size:0.7rem;color:#888;margin-top:20px;">Laporan dibuat otomatis pada ' + new Date().toLocaleDateString('id-ID') + '</p>';
+    html += '</div>';
+
+    printArea.innerHTML = html;
+    document.body.appendChild(printArea);
+    if (window.MathJax && MathJax.typesetPromise) {
+      await MathJax.typesetPromise([printArea]);
+    }
+    window.print();
+    document.body.removeChild(printArea);
+  }
+
+  // ---------- Buka mode Tinjauan kalau ada ?token= di URL (dari link WhatsApp guru), ----------
+  // atau minta identitas dulu sebelum web bisa dipakai.
+  var tokenParam = new URLSearchParams(window.location.search).get('token');
+  var tokenValid = false;
+  if (tokenParam) {
+    try {
+      var dataReview = JSON.parse(fromBase64Url(tokenParam));
+      renderReview(dataReview);
+      document.getElementById('tab-btn-review').style.display = 'inline-flex';
+      switchTab('review');
+      tokenValid = true;
+    } catch (e) {
+      // token tidak valid, lanjut ke alur normal (minta identitas)
+    }
+  }
+  if (!tokenValid) {
+    showIdentitasModal();
+  }
+})();
+</script>
+</body>
+</html>

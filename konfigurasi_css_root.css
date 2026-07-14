@@ -1,0 +1,17 @@
+/* ====== KONFIGURASI WARNA (Mata Pelajaran: Matriks - Nuansa: Merah, Hijau, Biru, Violet) ====== */
+:root {
+  --primary: #7209B7;           /* Violet - Warna utama untuk kesan akademis modern */
+  --primary-tua: #560BAD;       /* Violet Tua - Untuk hover tombol utama dan header */
+  --accent: #4895EF;            /* Biru - Untuk elemen interaktif, tombol sekunder, dan aksen */
+  --accent-tua: #3F37C9;        /* Biru Tua - Untuk teks penjelas/fokus */
+  --tinta: #2B2D42;             /* Tinta Gelap - Untuk keterbacaan teks yang maksimal */
+  --krem: #FFFFFF;              /* Putih - Warna dasar background */
+  --krem-2: #F8F9FA;            /* Abu-abu sangat terang - Background alternatif */
+  --garis: #DEE2E6;             /* Garis pembatas ringan */
+  --hijau: #4C9A2A;             /* Hijau - Untuk notifikasi benar/sukses */
+  --hijau-tua: #38701D;         /* Hijau Tua - Untuk teks pada latar belakang hijau */
+  --salah: #F25C54;             /* Merah - Untuk feedback jawaban salah */
+  --biru-muda: #F0F4F8;         /* Biru Muda Lembut - Untuk kotak informasi/rumus */
+  --bayang: 0 16px 32px rgba(114, 9, 183, 0.15); /* Efek bayangan violet */
+  --bayang-kecil: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
